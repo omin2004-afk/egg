@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>금란 대탈출</title>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Pretendard', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #1c1428;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      color: #2c221e;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .logo {
+      color: #e2b13c;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .egg-tracker {
+      background-color: #352646;
+      padding: 6px 10px;
+      border-radius: 20px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .egg-slot {
+      width: 20px;
+      height: 24px;
+      border-radius: 12px;
+      background-color: #21162e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    /* 메인 카드 영역 */
+    .card {
+      background-color: #faf8f5;
+      border-radius: 20px;
+      padding: 28px 22px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    /* 공통 텍스트 스타일 */
+    .step-tag {
+      color: #e2b13c;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .main-title {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 16px 0;
+    }
+
+    .sub-title {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #4a3e39;
+      margin-bottom: 20px;
+    }
+
+    /* 인트로 전용 */
+    .shutter-graphic {
+      background: repeating-linear-gradient(180deg, #4e433f, #4e433f 12px, #3d332f 12px, #3d332f 24px);
+      height: 110px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.5);
+    }
+    .shutter-graphic .lock-icon { font-size: 38px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
+    .intro-box { border: 2px dashed #d8cbb9; padding: 16px; border-radius: 12px; font-size: 14px; line-height: 1.5; color: #5a4b45; margin-bottom: 30px; }
+
+    /* 퍼즐 전용 */
+    .context-box { border: 1px solid #e8e2d8; padding: 16px; border-radius: 12px; font-size: 14px; line-height: 1.6; margin-bottom: 20px; background-color: #fff; }
+    .quote-text { border-left: 3px solid #e2b13c; padding-left: 10px; margin-top: 10px; color: #73605b; font-weight: 500; }
+    
+    .options-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .option-btn {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e2dad0;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      color: #2c221e;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .option-btn .opt-label { background: #d6c8b8; color: #fff; width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 12px; flex-shrink: 0; }
+    .option-btn:hover { border-color: #b8a896; }
+    
+    /* 정답/오답 상태 */
+    .option-btn.correct { background-color: #e8f5e9; border-color: #81c784; }
+    .option-btn.correct .opt-label { background-color: #4caf50; }
+    .option-btn.wrong { background-color: #ffebee; border-color: #e57373; animation: shake 0.4s; }
+    .option-btn.wrong .opt-label { background-color: #f44336; }
+
+    /* 피드백 박스 */
+    .feedback-area { display: flex; flex-direction: column; gap: 12px; animation: fadeIn 0.4s; margin-top: auto; }
+    .exp-box { background: #e8f5e9; border: 1px solid #a5d6a7; color: #2e7d32; padding: 14px 16px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+    .reward-box { background: #2c221e; color: #faf8f5; padding: 14px 18px; border-radius: 10px; display: flex; align-items: center; gap: 16px; }
+    .reward-digit { color: #e2b13c; font-size: 34px; font-weight: 900; }
+    .reward-text { font-size: 13px; line-height: 1.4; }
+
+    /* 버튼 스타일 */
+    .action-btn {
+      width: 100%;
+      padding: 16px;
+      background-color: #e2b13c;
+      color: #2c221e;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b58825;
+      transition: transform 0.1s;
+      margin-top: auto;
+    }
+    .action-btn:active { transform: translateY(4px); box-shadow: none; }
+
+    /* 최종 자물쇠 입력 뷰 */
+    .input-cards { display: flex; justify-content: center; gap: 8px; margin-bottom: 40px; }
+    .code-input { width: 56px; height: 72px; font-size: 32px; font-weight: 900; text-align: center; border: 2px solid #d8cdc0; border-radius: 10px; outline: none; background: #fff; color: #2c221e; transition: border 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .code-input:focus { border-color: #e2b13c; }
+
+    /* 엔딩 뷰 */
+    .recap-list { display: flex; flex-direction: column; gap: 12px; margin: 10px 0 24px 0; }
+    .recap-item { display: flex; gap: 12px; font-size: 13px; line-height: 1.5; padding-bottom: 12px; border-bottom: 1px solid #eee; }
+    .recap-item:last-child { border-bottom: none; }
+    .recap-icon { font-size: 18px; }
+
+    .hidden { display: none !important; }
+
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="logo">🥚 금란 대탈출</div>
+    <div class="egg-tracker">
+      <span class="egg-slot" id="egg-0"></span>
+      <span class="egg-slot" id="egg-1"></span>
+      <span class="egg-slot" id="egg-2"></span>
+      <span class="egg-slot" id="egg-3"></span>
+    </div>
+  </header>
+
+  <main class="card" id="view-area">
+    </main>
+</div>
+
+<script>
+  const puzzles = [
+    {
+      step: "PUZZLE 01 · 공급의 변화",
+      place: "🚪 양계장 창고",
+      title: "닭들은 어디로 갔을까?",
+      desc: "겨울에 닭들 사이로 <b>조류인플루엔자(AI)</b>가 퍼졌다. 시장에서 계란을 떼다 파는 사장님이 한숨을 쉰다.",
+      quote: '"20판을 주문해도 절반만 들어와요. 50판 주문하면 30판 정도밖에..."',
+      question: "닭들이 폐사해서 시장에 들어오는 계란이 줄었다. 계란의 공급은 어떻게 변했을까?",
+      options: [
+        { label: "A", text: "공급 증가 → 공급곡선이 <b>오른쪽</b>으로 이동" },
+        { label: "B", text: "공급 감소 → 공급곡선이 <b>왼쪽</b>으로 이동", correct: true },
+        { label: "C", text: "수요 증가 → 수요곡선이 <b>오른쪽</b>으로 이동" },
+        { label: "D", text: "아무 변화 없음" }
+      ],
+      exp: "맞아요! 생산(닭)이 줄면 <b>공급이 감소</b>하고, 공급곡선은 <b>왼쪽</b>으로 이동합니다.",
+      digit: 5,
+      digitText: "자물쇠 1번째 숫자를 찾았다!"
+    },
+    {
+      step: "PUZZLE 02 · 균형가격",
+      place: "🚪 가격표 진열대",
+      title: "가격은 어디로 튈까?",
+      desc: "퍼즐 1에서 알아냈듯, <b>공급곡선이 왼쪽으로 이동</b>했다. 수요(사람들이 사고 싶은 마음)는 그대로라고 하자.",
+      quote: "특란 10구 평균가 3,786원(작년) → 5,229원(올해), 1년 새 +38.6%",
+      question: "공급이 줄고(공급곡선 왼쪽 이동) 수요는 그대로라면, 새 균형가격과 거래량은?",
+      options: [
+        { label: "A", text: "가격 <b>상승</b>, 거래량 <b>감소</b>", correct: true },
+        { label: "B", text: "가격 <b>하락</b>, 거래량 <b>증가</b>" },
+        { label: "C", text: "가격 <b>상승</b>, 거래량 <b>증가</b>" },
+        { label: "D", text: "가격·거래량 모두 <b>그대로</b>" }
+      ],
+      exp: "정확해요! 공급이 줄면 같은 수요를 두고 경쟁이 생겨 <b>가격은 오르고</b>, 사고파는 양인 <b>거래량은 줄어듭니다</b>.",
+      digit: 2,
+      digitText: "자물쇠 2번째 숫자를 찾았다!"
+    },
+    {
+      step: "PUZZLE 03 · 수요의 법칙",
+      place: "🚪 마트 계산대",
+      title: "손님들이 발길을 돌린다",
+      desc: "계란값이 오르자 마트에 온 손님들의 행동이 달라졌다.<br><br>· 83세 어르신: 계란을 들었다 놓기를 반복하다 그냥 돌아감<br>· 유학생: 더 싼 온라인을 찾아 마트를 떠남<br>· 1인 가구 청년: 한 달째 계란을 안 사 먹음",
+      quote: "",
+      question: "가격이 오르자 사람들이 덜 사거나 안 사게 됐다. 이 현상을 가리키는 경제 원리는?",
+      options: [
+        { label: "A", text: "수요의 법칙 (가격 ↑ → 수요량 ↓)", correct: true },
+        { label: "B", text: "공급의 법칙 (가격 ↑ → 공급량 ↑)" },
+        { label: "C", text: "가격이 올라도 수요량은 그대로다" },
+        { label: "D", text: "가격이 오르면 수요량도 함께 오른다" }
+      ],
+      exp: "맞아요! 가격이 오르면 사려는 양이 줄어드는 것, 이게 바로 <b>수요의 법칙</b>입니다.",
+      digit: 2,
+      digitText: "자물쇠 3번째 숫자를 찾았다!"
+    },
+    {
+      step: "PUZZLE 04 · 대체재",
+      place: "🚪 냉장 코너",
+      title: "계란 대신 무엇을?",
+      desc: "계란값이 계속 오르자, 한 손님이 고민한다. \"이럴 거면 계란 말고 다른 걸로 단백질을 채워볼까?\"",
+      quote: "💡 대체재 = 비슷한 용도라 서로 대신 쓸 수 있는 재화<br>보완재 = 함께 써야 만족이 커지는 재화",
+      question: "계란값이 너무 올랐을 때, 계란의 대체재로 볼 수 있는 것은?",
+      options: [
+        { label: "A", text: "두부, 닭가슴살 (비슷한 단백질 식품)", correct: true },
+        { label: "B", text: "계란말이용 프라이팬" },
+        { label: "C", text: "계란과 함께 먹는 간장" },
+        { label: "D", text: "계란을 담는 계란판" }
+      ],
+      exp: "훌륭해요! 두부·닭가슴살은 계란 대신 단백질을 채워주는 <b>대체재</b>입니다. 계란이 비싸지면 이쪽 수요가 늘죠.",
+      digit: 9,
+      digitText: "자물쇠 4번째 숫자를 찾았다!"
+    }
+  ];
+
+  let currentStage = 'intro';
+  let isAnswered = false;
+
+  const viewArea = document.getElementById('view-area');
+
+  function render() {
+    isAnswered = false;
+
+    if (currentStage === 'intro') {
+      viewArea.innerHTML = `
+        <div class="shutter-graphic"><div class="lock-icon">🔒</div></div>
+        <div class="step-tag">긴급 상황 · 에그플레이션</div>
+        <h1 class="main-title">마트 셔터가<br>잠겨버렸다!</h1>
+        <p class="sub-title">계란값이 역대 최고로 치솟은 어느 날 저녁, 마트 문이 잠겼다. 셔터의 자물쇠는 <b>네 자리 숫자</b>로 잠겨 있다. 힌트는 단 하나 — <b>“오늘 계란값에 답이 있다.”</b></p>
+        <div class="intro-box">방 곳곳에 흩어진 <b>경제 퍼즐 4개</b>를 풀면 자물쇠 숫자가 하나씩 나타난다. 수요와 공급의 원리로 이곳을 빠져나가 보자!</div>
+        <button class="action-btn" onclick="startEscape()">탈출 시작하기 🥚</button>
+        <div style="text-align:center; font-size:12px; color:#888; margin-top:16px;">계란판의 빈칸 4개를 모두 황금알로 채우면 탈출!</div>
+      `;
+    } 
+    else if (typeof currentStage === 'number') {
+      const p = puzzles[currentStage];
+      const nextBtnText = currentStage === 3 ? "마지막 자물쇠로 가기 🔒" : "다음 방으로 →";
+
+      let optionsHtml = p.options.map((opt, idx) => `
+        <button class="option-btn" onclick="checkAnswer(${idx})">
+          <span class="opt-label">${opt.label}</span>
+          <span>${opt.text}</span>
+        </button>
+      `).join('');
+
+      viewArea.innerHTML = `
+        <div class="step-tag">${p.step}</div>
+        <h1 class="main-title" style="font-size:22px; margin-bottom:12px;">${p.title}</h1>
+        <div class="context-box">
+          ${p.desc}
+          ${p.quote ? `<div class="quote-text">${p.quote}</div>` : ''}
+        </div>
+        <p class="sub-title" style="font-weight:600; color:#2c221e; margin-bottom:16px;">${p.question}</p>
+        <div class="options-group">${optionsHtml}</div>
+        
+        <div id="feedback-area" class="feedback-area hidden">
+          <div class="exp-box">☑️ <b>정답!</b> ${p.exp}</div>
+          <div class="reward-box">
+            <div class="reward-digit">${p.digit}</div>
+            <div class="reward-text"><b>${p.digitText}</b><br>계란판에 황금알이 하나 채워졌어요.</div>
+          </div>
+          <button class="action-btn" style="margin-top:8px;" onclick="goNextStage()">${nextBtnText}</button>
+        </div>
+      `;
+    }
+    else if (currentStage === 'lock') {
+      // 정답 스포일러 박스 완전히 제거됨
+      viewArea.innerHTML = `
+        <div style="text-align:center; font-size:42px; margin-bottom:12px;">🔒</div>
+        <div class="step-tag" style="text-align:center;">FINAL · 셔터 자물쇠</div>
+        <h1 class="main-title" style="text-align:center;">네 자리 숫자를<br>맞춰라</h1>
+        <p class="sub-title" style="text-align:center; margin-bottom:36px;">
+          지금까지 4개의 방을 거치며 획득한<br><b>황금알 속 숫자 4개</b>를 순서대로 입력하세요.
+        </p>
+        
+        <div class="input-cards">
+          <input type="text" maxlength="1" class="code-input" id="c1" oninput="autoNext(1)" onkeydown="checkDel(1, event)" autocomplete="off">
+          <input type="text" maxlength="1" class="code-input" id="c2" oninput="autoNext(2)" onkeydown="checkDel(2, event)" autocomplete="off">
+          <input type="text" maxlength="1" class="code-input" id="c3" oninput="autoNext(3)" onkeydown="checkDel(3, event)" autocomplete="off">
+          <input type="text" maxlength="1" class="code-input" id="c4" autocomplete="off">
+        </div>
+        <button class="action-btn" onclick="verifyLock()">자물쇠 열기 🔓</button>
+      `;
+      setTimeout(() => document.getElementById('c1').focus(), 100);
+    }
+    else if (currentStage === 'success') {
+      viewArea.innerHTML = `
+        <div style="text-align:center; font-size:32px; margin-bottom:8px;">🐔 🥚 ✨</div>
+        <div class="step-tag" style="text-align:center;">ESCAPE SUCCESS</div>
+        <h1 class="main-title" style="text-align:center; margin-bottom:12px;">탈출 성공!<br>셔터가 열렸다</h1>
+        <p style="font-size:14px; line-height:1.6; text-align:center; background:#f0e9df; padding:12px; border-radius:10px; margin-bottom:20px;">
+          자물쇠 코드 <b>5229</b>는 바로 특란 10구의 역대 최고가 5,229원이었다. 계란값이 이 마트를 가둔 셈이다.
+        </p>
+        <div class="recap-list">
+          <div class="recap-item"><span class="recap-icon">📉</span><div><b>공급 감소</b> — 조류인플루엔자로 닭이 폐사하자 공급곡선이 왼쪽으로 이동했다.</div></div>
+          <div class="recap-item"><span class="recap-icon">📈</span><div><b>균형가격 상승</b> — 공급이 줄자 가격은 오르고 거래량은 줄었다.</div></div>
+          <div class="recap-item"><span class="recap-icon">🤷</span><div><b>수요의 법칙</b> — 비싸지니 사람들이 덜 사거나 발길을 돌렸다.</div></div>
+          <div class="recap-item"><span class="recap-icon">🔄</span><div><b>대체재</b> — 계란이 비싸지면 두부·닭가슴살로 수요가 옮겨갈 수 있다.</div></div>
+          <div class="recap-item"><span class="recap-icon">🔗</span><div><b>연쇄 효과</b> — 계란값 상승은 식당·반찬가게의 비용까지 끌어올린다.</div></div>
+        </div>
+        <p style="text-align:center; font-weight:bold; font-size:14px; margin-bottom:24px;">닭의 폐사부터 식당 사장님의 한숨까지 — 하나의 계란이 만든 파동을 모두 따라왔어요. 🎉</p>
+        <button class="action-btn" onclick="resetApp()">다시 도전하기 🔄</button>
+      `;
+    }
+  }
+
+  function startEscape() {
+    currentStage = 0;
+    render();
+  }
+
+  function checkAnswer(selectedIdx) {
+    if (isAnswered) return;
+
+    const p = puzzles[currentStage];
+    const buttons = document.querySelectorAll('.option-btn');
+
+    if (p.options[selectedIdx].correct) {
+      isAnswered = true;
+      buttons[selectedIdx].classList.add('correct');
+      document.getElementById('feedback-area').classList.remove('hidden');
+
+      const slot = document.getElementById(`egg-${currentStage}`);
+      slot.innerText = '🥚';
+      slot.style.backgroundColor = 'transparent';
+    } else {
+      buttons[selectedIdx].classList.add('wrong');
+      setTimeout(() => buttons[selectedIdx].classList.remove('wrong'), 400);
+    }
+  }
+
+  function goNextStage() {
+    if (currentStage < 3) {
+      currentStage++;
+    } else {
+      currentStage = 'lock';
+    }
+    render();
+  }
+
+  function autoNext(idx) {
+    const input = document.getElementById(`c${idx}`);
+    if (input.value.length === 1 && idx < 4) {
+      document.getElementById(`c${idx+1}`).focus();
+    }
+  }
+
+  function checkDel(idx, e) {
+    if (e.key === 'Backspace' && document.getElementById(`c${idx}`).value === '' && idx > 1) {
+      document.getElementById(`c${idx-1}`).focus();
+    }
+  }
+
+  function verifyLock() {
+    const code = [1,2,3,4].map(i => document.getElementById(`c${i}`).value).join('');
+    if (code === '5229') {
+      currentStage = 'success';
+      render();
+    } else {
+      // 힌트 내용도 정답 스포일러 방지용으로 수정
+      alert('비밀번호가 틀렸습니다. (힌트: 1번~4번 퍼즐에서 얻은 숫자들을 순서대로 조합해 보세요!)');
+    }
+  }
+
+  function resetApp() {
+    currentStage = 'intro';
+    [0,1,2,3].forEach(i => {
+      const slot = document.getElementById(`egg-${i}`);
+      slot.innerText = '';
+      slot.style.backgroundColor = '#21162e';
+    });
+    render();
+  }
+
+  render();
+</script>
+
+</body>
+</html>
